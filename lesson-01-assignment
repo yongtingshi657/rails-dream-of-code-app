@@ -1,0 +1,87 @@
+Question 1
+Finish Task 1: Collect emails for students in the current Intro course
+During the lesson, we collected upcoming courses data. Now we need a list of emails for students currently enrolled in Intro to Programming:
+
+On the enrollments tab, we see that an enrollment has columns student_id and course_id.
+Find any two students enrolled in the Intro to Programming - Spring 2025 course and fill in the following template for each matching student row:
+<student id>, <student email>
+Now determine how to find this data using ActiveRecord queries and Ruby. Copy your commands to the lesson-01-assignment file in your project. You can take as many or few steps as you'd like.
+
+
+Answer1:
+Thinking+Steps
+We need to find the email of students who are enrolled in intro to programming of spring 2025
+1. so first find the course id of intro to programming of spring 2025
+  CodingClass.find_by({title: 'Intro to Programming'}) => Find Intro to Programming's id is 1 in CodingClass 
+  
+  Trimester.find_by(year:'2025',term:'Spring') => Find the spring 2025 trimester id is 5 in Trimester
+  
+  spring_courses = Course.where(trimester_id:5) => find the spring courses in Course using Trimester's id of 5
+  
+  programming_course=spring_courses.where(coding_class_id:1) => find the spring intro to programming course's id is 5
+
+2. in Enrollment use the course id of find the students of the course
+  
+  spring_programming_students=Enrollment.where(course_id: programming_course)
+
+3. Loop through the spring_programming_students and find the student emails with student id in Student
+
+  spring_programming_students.each do |enrollment|
+      puts "#{enrollment.student_id}, #{enrollment.student&.email}"
+  end
+  => 
+
+  Student Load (0.2ms)  SELECT "students".* FROM "students" WHERE "students"."id" = 41 LIMIT 1 /*application='DocRails'*/
+41, dewey.bins@heathcote-zemlak.test
+  Student Load (0.0ms)  SELECT "students".* FROM "students" WHERE "students"."id" = 42 LIMIT 1 /*application='DocRails'*/
+42, lilliam@dibbert-schiller.test
+  Student Load (0.0ms)  SELECT "students".* FROM "students" WHERE "students"."id" = 43 LIMIT 1 /*application='DocRails'*/
+43, lakesha@mcclure.example
+  Student Load (0.0ms)  SELECT "students".* FROM "students" WHERE "students"."id" = 44 LIMIT 1 /*application='DocRails'*/
+44, sima.bednar@gibson-wilkinson.test
+  Student Load (0.0ms)  SELECT "students".* FROM "students" WHERE "students"."id" = 45 LIMIT 1 /*application='DocRails'*/
+45, rodger@glover.test
+  Student Load (0.0ms)  SELECT "students".* FROM "students" WHERE "students"."id" = 46 LIMIT 1 /*application='DocRails'*/
+46, willis_lind@robel-jones.example
+  Student Load (0.0ms)  SELECT "students".* FROM "students" WHERE "students"."id" = 47 LIMIT 1 /*application='DocRails'*/
+47, latricia@howell.example
+  Student Load (0.0ms)  SELECT "students".* FROM "students" WHERE "students"."id" = 48 LIMIT 1 /*application='DocRails'*/
+48, tiffany@waelchi.example
+  Student Load (0.0ms)  SELECT "students".* FROM "students" WHERE "students"."id" = 49 LIMIT 1 /*application='DocRails'*/
+49, rickey@wolff.example
+  Student Load (0.0ms)  SELECT "students".* FROM "students" WHERE "students"."id" = 50 LIMIT 1 /*application='DocRails'*/
+50, elwood_armstrong@baumbach.test
+
+
+
+Question 2
+Task 2: Email all mentors who have not assigned a final grade
+Our next task is to email all the mentors for students in the current (Spring 2025) Intro to Programming course who do not yet have a final grade (on the enrollments tab), so that we can remind them to finish grading.
+Reference the following sheets: mentor_enrollment_assignments, enrollments, courses, coding_classes, trimesters, mentors,
+Find any two mentors who have not assigned a final grade for students in a Spring 2025 course. For each mentor, complete the following template:
+<mentor id>, <mentor email>
+As a challenge, determine how to find this data using ActiveRecord queries and Ruby. Again, you can take as many steps as you'd like. Copy your commands to the lesson-01-assignment file in your project.
+
+Answer2
+1. in Enrollment use the Spring 2025 Intro to Programming course id (5) of find the enrollments who does not have a final grade
+
+  ungraded_enrollments = Enrollment.where(course_id: programming_course,final_grade:nil)
+
+2. in MentorEnrollmentAssignment, find the assignments which have the ungraded_enrollments
+
+  assignments= MentorEnrollmentAssignment.where(enrollment_id:ungraded_enrollments)
+
+3. then use it to find the email and the mentor id in Mentor
+
+  assignments.each do |assignment|
+      puts "#{assignment.mentor_id}, #{assignment.mentor&.email}"
+  end
+
+    ==>   
+
+  Mentor Load (0.1ms)  SELECT "mentors".* FROM "mentors" WHERE "mentors"."id" = 25 LIMIT 1 /*application='DocRails'*/
+25, lanelle@mohr-schoen.test
+  Mentor Load (0.1ms)  SELECT "mentors".* FROM "mentors" WHERE "mentors"."id" = 26 LIMIT 1 /*application='DocRails'*/
+26, rowena.rath@schaden-bernhard.example
+  Mentor Load (0.1ms)  SELECT "mentors".* FROM "mentors" WHERE "mentors"."id" = 27 LIMIT 1 /*application='DocRails'*/
+27, jerald@satterfield.example
