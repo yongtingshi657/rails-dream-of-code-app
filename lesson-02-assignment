@@ -1,0 +1,119 @@
+Question 1: For each CodingClass, create a new Course record for that class in the Spring 2026 trimester. 
+
+1. first, find the trimester id for the Spring 2026 trimester
+
+    trimester=Trimester.find_by!(year:2026,term:"Spring")
+
+2. Test the Loop of the coding classes 
+    CodingClass.all.each do |coding_class|
+        puts coding_class
+    end
+
+3. then create the classes in the Course with the trimester id
+     CodingClass.all.each do |coding_class|
+        Course.create(coding_class_id:coding_class.id, trimester_id:trimester.id, max_enrollment:25)
+    end
+
+
+
+Question 2
+1. Create a new student record and enroll the student in the Intro to Programming course for the Spring 2026 trimester.
+    1. Create a new student record in Student
+        new_student = Student.create({first_name:"Tina",last_name:"Test",email:"tinatest@gmail.com"})
+    2. Find course id for Intro to Programming course for the Spring 2026 trimester
+        trimester=Trimester.find_by!(year:2026,term:"Spring")
+        coding_class = CodingClass.find_by!(title:"Intro to Programming")
+        intro_course = Course.find_by!(trimester:trimester.id,coding_class_id:coding_class.id )
+    3. add the student in Enrollment with the course id
+        student_enrollment = Enrollment.create({student_id:new_student.id, course_id:intro_course.id})
+
+2. Find a mentor with no more than 2 students (enrollments) assigned and assign that mentor to your new student's enrollment.
+    1. Find a mentor with no more than 2 students by loop the MentorEnrollmentAssignment
+
+    mentors = Mentor.all.select do |mentor|
+        MentorEnrollmentAssignment.where(mentor_id:mentor.id).count < 3
+        end
+
+    mentor = mentors.last
+     => find the mentor newly added => frank
+
+    2. Assign that mentor to your new student's enrollment.
+    MentorEnrollmentAssignment.create({mentor_id:mentor.id, enrollment_id:student_enrollment.id})
+
+
+
+Question 3 - Describe your project
+Insurance tracker project
+I have this project idea because when I worked as a front desk assistant, one of my duties was to claim insurance visits. Since some visits are covered by insurance and others are self-pay, our system cannot support this. Therefore, I want to build a tracking system just to support insurance claims. 
+1. User-who claim insurance use this tool to track if the insurance is claimed and make sure payment is paid
+2. One thing is that the day of people's visits differs from the day of claiming. For example, people come on Monday, but we will take 2-3 days to claim the visit. Therefore, the tracking system needs to be able to record the day of their visit and also check if the visit is claimed 
+3. Lastly, a bonus point is to be able to make sure that payment is paid, as the insurance cycle takes 1-2 months
+
+So basically the flow is 
+Patient visits - 2days later -> claim the visit - one month later -> receive the payment 
+
+We need to have 
+1. Patient info with their insurance ID
+2. Each visit connected to patient ID, visit dates, and claim status 
+3. Payment table with payment ID, amount
+
+Question 4 - Design the data model for your project
+
+users
+id
+name
+position
+clinic_name
+
+patients 
+patient_id
+first_name
+last_name
+insurance_id
+date_of_birth
+
+insurance_companies
+id
+company_name
+phone
+
+insurance_plan
+id
+patient_id
+insurance_company_id
+member_id
+start_date
+end_date
+copay
+
+coverage_periods
+id
+insurance_policy_id
+period_type:(annual or authorization)
+authorization_number(if it is authorization)
+start_date
+end_date
+visits_allowed
+
+visits
+id
+patient_id
+visits_date
+coverage_period_id
+notes
+
+claims 
+id
+visit_id
+user_id
+submitted_on
+amount_billed
+status: submitted, paid, partially_paid, denied
+
+note: to know a visit that hasn't been claimed is a visit with no row in the claims table.
+
+Payment
+id
+claim_id
+amount
+received_date
